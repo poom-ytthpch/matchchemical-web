@@ -29,8 +29,16 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Production deployment (match-infra)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The corporate website now runs on Kubernetes at `match-infra`, not Vercel.
+The public hosts are `https://matchchemical.co` and `https://www.matchchemical.co`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Runtime: **Node.js 24 LTS**, **Next.js 16.5.0** (standalone Docker image).
+- GitOps source of truth: [`sws-gitops/apps/matchchemical-web`](https://github.com/poom-ytthpch/sws-gitops/tree/main/apps/matchchemical-web).
+- Argo CD: `matchchemical-web-in-cluster`; dedicated namespace `tenant-matchchemical-web`.
+- Public NGINX ingress and cert-manager `letsencrypt-http01` issue/renew TLS for both domains.
+- Cloudflare DDNS manages the A records to match-infra; preserve the other existing domains.
+- **Deploy and rollback runbook:** [Corporate website migration](https://github.com/poom-ytthpch/sws-gitops/blob/main/docs/matchchemical-web-prd-migration-20261203.md).
+
+For future releases, run `npm ci`, `npm run lint`, `npm run build`, and `npm audit --omit=dev`, publish a pinned `linux/amd64` image and update only the GitOps Deployment image digest. Do not modify SWS Backend, Client, or Devices.
