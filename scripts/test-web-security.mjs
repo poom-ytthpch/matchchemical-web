@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const config = readFileSync('next.config.ts','utf8');
+assert.match(config, /poweredByHeader: false/);
+assert.match(config, /Content-Security-Policy/);
+assert.match(config, /object-src 'none'/);
+assert.match(config, /frame-ancestors 'none'/);
+assert.match(config, /script-src-attr 'none'/);
+assert.doesNotMatch(config, /'unsafe-eval'/);
+const layout = readFileSync('app/layout.tsx','utf8');
+assert.ok(layout.includes('serializeJsonLd(jsonLd)'));
+const {serializeJsonLd} = await import('../lib/serialize-json-ld.mjs');
+const input = {name: '</script><script>example</script>', value: '<'};
+const encoded = serializeJsonLd(input);
+assert.ok(!encoded.includes('<'));
+assert.deepEqual(JSON.parse(encoded), input);
+console.log('Corporate web security regression passed');

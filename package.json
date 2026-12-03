@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:web-security": "node scripts/test-web-security.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.34.5",
